@@ -43,6 +43,10 @@ public class Incident {
         return timeReported;
     }
 
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public String toString() {
         return "Incident #" + incidentID + " | " + type + " | " + location
                 + " | Severity: " + severity + " | " + status;
