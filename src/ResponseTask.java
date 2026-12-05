@@ -23,6 +23,7 @@ public class ResponseTask implements Runnable {
         }
 
         team.setAvailable(true);
+        incident.setStatus("Resolved"); // add this line
         System.out.println("[" + Thread.currentThread().getName() + "] "
                 + team.getName() + " finished at " + incident.getLocation());
     }

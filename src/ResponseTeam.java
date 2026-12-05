@@ -2,7 +2,7 @@ public abstract class ResponseTeam {
     private static int counter = 1;
     protected int teamId;
     protected String name;
-    protected boolean available;
+    protected volatile boolean available;
 
     public ResponseTeam(String name) {
         this.teamId = counter++;

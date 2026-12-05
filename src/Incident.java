@@ -47,6 +47,14 @@ public class Incident {
         this.status = status;
     }
 
+    public int getIncidentId() {
+        return incidentID;
+    }
+
+    public String getType() {
+        return type;
+    }
+
     public String toString() {
         return "Incident #" + incidentID + " | " + type + " | " + location
                 + " | Severity: " + severity + " | " + status;

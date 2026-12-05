@@ -50,5 +50,18 @@ public class Main {
         t2.join();
         t3.join();
         System.out.println("All teams finished.");
+        // ---- Phase 5 ----
+        System.out.println("\nPhase 5: Processor");
+        TeamAllocator allocator = new TeamAllocator(teams);
+        IncidentProcessor processor = new IncidentProcessor(allocator, 3);
+        processor.start();
+
+        processor.submit(new Incident("Fire", "Market Road", 4));
+        processor.submit(new Incident("Medical", "Hospital Circle", 5));
+        processor.submit(new Incident("Fire", "Lake View", 3));
+        processor.submit(new Incident("Crime", "Bus Stand", 2));
+
+        processor.stop();
+        System.out.println("All incidents processed.");
     }
 }
