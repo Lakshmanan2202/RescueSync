@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         ArrayList<Incident> incidents = new ArrayList<>();
 
         incidents.add(new Incident("Fire", "Anekal Market", 4));
@@ -36,5 +36,19 @@ public class Main {
         while (!pq.isEmpty()) {
             System.out.println(pq.getNextIncident());
         }
+        // ---- Phase 4 ----
+        System.out.println("\nStarting threads:");
+        Thread t1 = new Thread(new ResponseTask(teams.get(0), incidents.get(1)), "Ambulance-Thread");
+        Thread t2 = new Thread(new ResponseTask(teams.get(1), incidents.get(0)), "Fire-Thread");
+        Thread t3 = new Thread(new ResponseTask(teams.get(2), incidents.get(2)), "Police-Thread");
+
+        t1.start();
+        t2.start();
+        t3.start();
+
+        t1.join();
+        t2.join();
+        t3.join();
+        System.out.println("All teams finished.");
     }
 }
