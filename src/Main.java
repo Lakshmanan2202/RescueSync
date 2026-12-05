@@ -26,5 +26,15 @@ public class Main {
         for (ResponseTeam t : teams) {
             t.respond(incidents.get(0));
         }
+        // ---- Phase 3 ----
+        IncidentPriorityQueue pq = new IncidentPriorityQueue();
+        for (Incident i : incidents) {
+            pq.addIncident(i);
+        }
+
+        System.out.println("\nProcessing by priority:");
+        while (!pq.isEmpty()) {
+            System.out.println(pq.getNextIncident());
+        }
     }
 }
