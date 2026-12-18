@@ -8,7 +8,8 @@ public class IncidentPriorityQueue {
         // Highest severity first; if equal, earlier reported first
         Comparator<Incident> byPriority = Comparator
                 .comparingInt(Incident::getSeverity).reversed()
-                .thenComparing(Incident::getReportedTime);
+                .thenComparing(Incident::getReportedTime)
+                .thenComparingInt(Incident::getIncidentId);
 
         queue = new PriorityQueue<>(byPriority);
     }

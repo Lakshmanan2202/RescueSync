@@ -3,14 +3,33 @@ import java.time.LocalDateTime;
 public class Incident {
     private static int counter = 1;
     private int incidentID;
-    private String status;
+    private volatile String status;
+
+    public Incident(int id, String type, String location, int severity,
+            String status, LocalDateTime reportedTime) {
+        this.incidentID = id;
+        this.type = type;
+        this.location = location;
+        this.severity = severity;
+        this.status = status;
+        this.timeReported = reportedTime;
+    }
+
+    public static synchronized void setCounter(int next) {
+        counter = next;
+    }
+
+    private static synchronized int nextId() {
+        return counter++;
+    }
+
     private String type;
     private String location;
     private int severity;
     private LocalDateTime timeReported;
 
     public Incident(String type, String location, int severity) {
-        this.incidentID = counter++;
+        this.incidentID = nextId();
         this.type = type;
         this.location = location;
         this.severity = severity;

@@ -8,7 +8,11 @@ public class TeamAllocator {
     }
 
     private String requiredType(Incident i) {
-        switch (i.getType()) {
+        String type = i.getType();
+        if (type == null) {
+            return "Police";
+        }
+        switch (type) {
             case "Medical":
                 return "Ambulance";
             case "Fire":
@@ -21,6 +25,9 @@ public class TeamAllocator {
 
     // synchronized: only one thread can allocate at a time (no double-booking)
     public synchronized ResponseTeam allocate(Incident incident) {
+        if (incident == null) {
+            return null;
+        }
         String need = requiredType(incident);
         for (ResponseTeam t : teams) {
             if (t.isAvailable() && t.getTeamType().equals(need)) {

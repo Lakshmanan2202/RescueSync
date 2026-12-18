@@ -12,19 +12,18 @@ public class ResponseTask implements Runnable {
         team.setAvailable(false);
         System.out.println("[" + Thread.currentThread().getName() + "] "
                 + team.getName() + " dispatched to " + incident.getLocation());
-        team.respond(incident);
-
         try {
+            team.respond(incident);
             Thread.sleep(2000);
+            incident.setStatus("Resolved");
+            new IncidentDAO().updateStatus(incident.getIncidentId(), "Resolved");
+            System.out.println("[" + Thread.currentThread().getName() + "] "
+                    + team.getName() + " finished at " + incident.getLocation());
         } catch (InterruptedException e) {
             System.out.println(team.getName() + " was interrupted!");
             Thread.currentThread().interrupt();
-            return;
+        } finally {
+            team.setAvailable(true);
         }
-
-        team.setAvailable(true);
-        incident.setStatus("Resolved"); // add this line
-        System.out.println("[" + Thread.currentThread().getName() + "] "
-                + team.getName() + " finished at " + incident.getLocation());
     }
 }
