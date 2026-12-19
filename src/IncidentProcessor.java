@@ -1,6 +1,4 @@
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 import java.util.concurrent.*;
 
 public class IncidentProcessor {
@@ -16,14 +14,10 @@ public class IncidentProcessor {
         // thread-safe queue, most severe incident first
         this.queue = new PriorityBlockingQueue<>(11,
                 Comparator.comparingInt(Incident::getSeverity).reversed()
-                        .thenComparing(Incident::getReportedTime)
-                        .thenComparingInt(Incident::getIncidentId));
+                        .thenComparing(Incident::getReportedTime));
     }
 
     public void submit(Incident incident) {
-        if (incident == null) {
-            throw new IllegalArgumentException("Incident cannot be null");
-        }
         queue.add(incident);
     }
 
@@ -35,36 +29,21 @@ public class IncidentProcessor {
     private void dispatchLoop() {
         while (running || !queue.isEmpty()) {
             try {
-                Incident first = queue.poll(500, TimeUnit.MILLISECONDS);
-                if (first == null)
+                Incident inc = queue.poll(500, TimeUnit.MILLISECONDS);
+                if (inc == null)
                     continue;
 
-                List<Incident> deferred = new ArrayList<>();
-                Incident candidate = first;
-                boolean dispatched = false;
-
-                while (candidate != null) {
-                    ResponseTeam team = allocator.allocate(candidate);
-                    if (team != null) {
-                        candidate.setStatus("Assigned");
-                        new IncidentDAO().updateStatus(candidate.getIncidentId(), "Assigned");
-                        pool.submit(new ResponseTask(team, candidate));
-                        dispatched = true;
-                        break;
-                    }
-                    deferred.add(candidate);
-                    candidate = queue.poll();
-                }
-
-                if (!deferred.isEmpty()) {
-                    queue.addAll(deferred);
-                }
-
-                if (!dispatched) {
-                    Incident waiting = deferred.get(0);
-                    System.out.println("No free team for incident #" + waiting.getIncidentId()
-                            + " (" + waiting.getType() + "), waiting...");
+                ResponseTeam team = allocator.allocate(inc);
+                if (team == null) {
+                    System.out.println("No free team for incident #" + inc.getIncidentId()
+                            + " (" + inc.getType() + "), waiting...");
                     Thread.sleep(500);
+                    queue.add(inc); // try again later
+                } else {
+                    inc.setStatus("Assigned");
+                    new IncidentDAO().updateStatus(inc.getIncidentId(), "Assigned");
+                    new AssignmentDAO().record(inc.getIncidentId(), team.getName());
+                    pool.submit(new ResponseTask(team, inc));
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -75,12 +54,8 @@ public class IncidentProcessor {
 
     public void stop() throws InterruptedException {
         running = false;
-        if (dispatcher != null) {
-            dispatcher.join(); // wait till queue is empty
-        }
+        dispatcher.join(); // wait till queue is empty
         pool.shutdown();
-        if (!pool.awaitTermination(30, TimeUnit.SECONDS)) {
-            pool.shutdownNow();
-        }
+        pool.awaitTermination(30, TimeUnit.SECONDS);
     }
 }

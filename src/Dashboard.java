@@ -40,6 +40,10 @@ public class Dashboard extends JFrame {
         teams.add(new FireRescue("Fire-1"));
         teams.add(new FireRescue("Fire-2"));
         teams.add(new Police("Pol-1"));
+        ResponseTeamDAO teamDao = new ResponseTeamDAO();
+        for (ResponseTeam t : teams) {
+            teamDao.save(t);
+        }
 
         processor = new IncidentProcessor(new TeamAllocator(teams), teams.size());
         processor.start();
